@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>期货行情查询系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .search-form {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #495057;
+            margin-bottom: 6px;
+        }
+
+        .form-group input, .form-group select {
+            padding: 10px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        button {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        thead {
+            background: #f8f9fa;
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .pagination-info {
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .pagination-buttons button {
+            margin-left: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 60px;
+            color: #adb5bd;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .alert {
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .price-up {
+            color: #dc3545;
+        }
+
+        .price-down {
+            color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>期货行情查询系统</h1>
+        </div>
+
+        <div class="content">
+            <!-- 统计信息 -->
+            <div class="stats-bar" id="statsBar">
+                <div class="stat-card">
+                    <div class="number" id="totalCount">-</div>
+                    <div class="label">总记录数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" id="symbolCount">-</div>
+                    <div class="label">合约数量</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" id="fileCount">-</div>
+                    <div class="label">文件数量</div>
+                </div>
+            </div>
+
+            <!-- 文件上传区域 -->
+            <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 25px;">
+                <input type="file" id="pcapFile" accept=".pcap" style="padding: 10px; border: 1px solid #dee2e6; border-radius: 6px;">
+                <button type="button" class="btn-primary" onclick="uploadPcap()" style="padding: 10px 24px; white-space: nowrap;">上传并解析</button>
+            </div>
+            <div id="uploadStatus" style="display: none; margin-bottom: 20px;"></div>
+
+            <!-- 查询表单 -->
+            <div class="search-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="symbol">合约代码</label>
+                        <input type="text" id="symbol" placeholder="例如: al2108">
+                    </div>
+                    <div class="form-group">
+                        <label for="exchangeId">交易所</label>
+                        <select id="exchangeId">
+                            <option value="">全部</option>
+                            <option value="1">上期所</option>
+                            <option value="2">金属指数</option>
+                            <option value="7">能源中心</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sourceIp">源IP</label>
+                        <input type="text" id="sourceIp" placeholder="例如: 10.40.235.75">
+                    </div>
+                    <div class="form-group">
+                        <label for="destIp">目标IP</label>
+                        <input type="text" id="destIp" placeholder="例如: 233.32.2.100">
+                    </div>
+                    <div class="form-group">
+                        <label>&nbsp;</label>
+                        <button type="button" class="btn-primary" onclick="searchQuotes(1)" style="width: 100%; padding: 10px 24px;">查询</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 结果提示 -->
+            <div id="alertBox"></div>
+
+            <!-- 数据表格 -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>合约</th>
+                            <th>交易所</th>
+                            <th>最新价</th>
+                            <th>成交量</th>
+                            <th>持仓量</th>
+                            <th>买一价</th>
+                            <th>买一量</th>
+                            <th>卖一价</th>
+                            <th>卖一量</th>
+                            <th>源IP</th>
+                            <th>目标IP</th>
+                            <th>捕获时间</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTable">
+                        <tr>
+                            <td colspan="12" class="loading">
+                                <div>正在加载数据...</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 分页 -->
+            <div class="pagination" id="pagination" style="display: none;">
+                <div class="pagination-info">
+                    显示第 <strong id="pageStart">0</strong> - <strong id="pageEnd">0</strong> 条，
+                    共 <strong id="totalRecords">0</strong> 条记录
+                </div>
+                <div class="pagination-buttons">
+                    <button class="btn-secondary" onclick="searchQuotes(currentPage - 1)" id="prevBtn">上一页</button>
+                    <span style="margin: 0 15px; color: #6c757d;">第 <strong id="currentPageNum">1</strong> 页</span>
+                    <button class="btn-secondary" onclick="searchQuotes(currentPage + 1)" id="nextBtn">下一页</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+        let currentPage = 1;
+        let currentTotal = 0;
+
+        // 页面加载时获取统计信息和初始数据
+        window.onload = function() {
+            loadStats();
+            searchQuotes(1);
+        };
+
+        // 加载统计信息
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_BASE}/quotes/stats`);
+                const data = await response.json();
+                
+                document.getElementById('totalCount').textContent = data.total_count.toLocaleString();
+                document.getElementById('symbolCount').textContent = data.symbol_count;
+                document.getElementById('fileCount').textContent = data.file_count;
+            } catch (error) {
+                console.error('加载统计信息失败:', error);
+            }
+        }
+
+        // 查询行情数据
+        async function searchQuotes(page) {
+            if (page < 1) return;
+
+            const symbol = document.getElementById('symbol').value.trim();
+            const exchangeId = document.getElementById('exchangeId').value;
+            const sourceIp = document.getElementById('sourceIp').value.trim();
+            const destIp = document.getElementById('destIp').value.trim();
+
+            // 构建查询参数（固定每页50条，按捕获时间倒序）
+            const params = new URLSearchParams({
+                page: page,
+                page_size: 50,
+                sort_by: 'capture_timestamp',
+                sort_order: 'desc'
+            });
+
+            if (symbol) params.append('symbol', symbol);
+            if (exchangeId) params.append('exchange_id', exchangeId);
+            if (sourceIp) params.append('source_ip', sourceIp);
+            if (destIp) params.append('dest_ip', destIp);
+
+            try {
+                showLoading();
+                
+                const response = await fetch(`${API_BASE}/quotes?${params}`);
+                const data = await response.json();
+
+                if (data.items && data.items.length > 0) {
+                    displayData(data);
+                    updatePagination(data);
+                    currentPage = page;
+                    currentTotal = data.total;
+                } else {
+                    showEmpty();
+                }
+
+                hideAlert();
+            } catch (error) {
+                showError('查询失败: ' + error.message);
+                console.error('查询失败:', error);
+            }
+        }
+
+        // 显示数据
+        function displayData(data) {
+            const tbody = document.getElementById('dataTable');
+            tbody.innerHTML = '';
+
+            data.items.forEach(item => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td><strong>${item.symbol}</strong></td>
+                    <td>${getExchangeName(item.exchange_id)}</td>
+                    <td class="price-up"><strong>${item.last_px?.toFixed(2) || '-'}</strong></td>
+                    <td>${item.volume?.toLocaleString() || '-'}</td>
+                    <td>${item.open_interest?.toFixed(0) || '-'}</td>
+                    <td>${item.bid1_px?.toFixed(2) || '-'}</td>
+                    <td>${item.bid1_share?.toLocaleString() || '-'}</td>
+                    <td>${item.ask1_px?.toFixed(2) || '-'}</td>
+                    <td>${item.ask1_share?.toLocaleString() || '-'}</td>
+                    <td><small>${item.source_ip || '-'}</small></td>
+                    <td><small>${item.dest_ip || '-'}</small></td>
+                    <td><small>${formatTime(item.capture_timestamp)}</small></td>
+                `;
+            });
+        }
+
+        // 更新分页信息
+        function updatePagination(data) {
+            const pagination = document.getElementById('pagination');
+            pagination.style.display = 'flex';
+
+            const start = (data.page - 1) * data.page_size + 1;
+            const end = Math.min(data.page * data.page_size, data.total);
+
+            document.getElementById('pageStart').textContent = start;
+            document.getElementById('pageEnd').textContent = end;
+            document.getElementById('totalRecords').textContent = data.total.toLocaleString();
+            document.getElementById('currentPageNum').textContent = data.page;
+
+            // 更新按钮状态
+            document.getElementById('prevBtn').disabled = data.page <= 1;
+            document.getElementById('nextBtn').disabled = end >= data.total;
+        }
+
+        // 重置表单
+        function resetForm() {
+            document.getElementById('symbol').value = '';
+            document.getElementById('exchangeId').value = '';
+            document.getElementById('sourceIp').value = '';
+            document.getElementById('destIp').value = '';
+            searchQuotes(1);
+        }
+
+        // 导出数据
+        // 上传PCAP文件
+        async function uploadPcap() {
+            const fileInput = document.getElementById('pcapFile');
+            const uploadStatus = document.getElementById('uploadStatus');
+            
+            if (!fileInput.files || fileInput.files.length === 0) {
+                uploadStatus.innerHTML = '<div class="alert alert-error">请先选择文件</div>';
+                uploadStatus.style.display = 'block';
+                return;
+            }
+
+            const file = fileInput.files[0];
+            
+            // 检查文件类型
+            if (!file.name.toLowerCase().endsWith('.pcap')) {
+                uploadStatus.innerHTML = '<div class="alert alert-error">只支持 .pcap 格式的文件</div>';
+                uploadStatus.style.display = 'block';
+                return;
+            }
+
+            // 检查文件大小（限制100MB）
+            if (file.size > 100 * 1024 * 1024) {
+                uploadStatus.innerHTML = '<div class="alert alert-error">文件大小不能超过 100MB</div>';
+                uploadStatus.style.display = 'block';
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                uploadStatus.innerHTML = '<div class="alert alert-info">📤 正在上传文件...</div>';
+                uploadStatus.style.display = 'block';
+
+                const response = await fetch(`${API_BASE}/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.detail || '上传失败');
+                }
+
+                uploadStatus.innerHTML = `<div class="alert alert-info" style="background: #d4edda; color: #155724; border-color: #c3e6cb;">
+                    ✅ ${result.message}<br>
+                    <small>文件大小: ${(result.size / 1024).toFixed(2)} KB | 文件将自动解析并导入数据库</small>
+                </div>`;
+                
+                // 清空文件选择
+                fileInput.value = '';
+                
+                // 3秒后隐藏状态并刷新统计信息
+                setTimeout(() => {
+                    uploadStatus.style.display = 'none';
+                    loadStats();
+                    searchQuotes(1);
+                }, 3000);
+
+            } catch (error) {
+                uploadStatus.innerHTML = `<div class="alert alert-error">❌ 上传失败: ${error.message}</div>`;
+                uploadStatus.style.display = 'block';
+            }
+        }
+
+        // 辅助函数
+        function getExchangeName(id) {
+            const names = {
+                '1': '上期所',
+                '2': '金属指数',
+                '7': '能源中心'
+            };
+            return names[id] || id;
+        }
+
+        function formatTime(timestamp) {
+            if (!timestamp) return '-';
+            return new Date(timestamp).toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        function showLoading() {
+            document.getElementById('dataTable').innerHTML = `
+                <tr><td colspan="12" class="loading">🔄 正在查询...</td></tr>
+            `;
+        }
+
+        function showEmpty() {
+            document.getElementById('dataTable').innerHTML = `
+                <tr><td colspan="12" class="empty">
+                    <div class="empty-icon">📭</div>
+                    <div>暂无数据</div>
+                </td></tr>
+            `;
+            document.getElementById('pagination').style.display = 'none';
+        }
+
+        function showInfo(message) {
+            document.getElementById('alertBox').innerHTML = `
+                <div class="alert alert-info">${message}</div>
+            `;
+        }
+
+        function showError(message) {
+            document.getElementById('alertBox').innerHTML = `
+                <div class="alert alert-error">❌ ${message}</div>
+            `;
+        }
+
+        function hideAlert() {
+            document.getElementById('alertBox').innerHTML = '';
+        }
+    </script>
+</body>
+</html>
+

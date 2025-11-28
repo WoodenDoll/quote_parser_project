@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# 虚拟环境
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# 环境变量
+.env
+.env.local
+
+# 运行时日志
+logs/*.log
+
+# 监控目录的PCAP文件
+monitor_dir/*.pcap
+
+# 测试
+.pytest_cache/
+htmlcov/
+.coverage
+*.cover
+
+# 测试报告
+test_reports/
+
+# Alembic
+alembic/__pycache__/
+

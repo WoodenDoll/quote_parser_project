@@ -1,0 +1,61 @@
+# Web Framework
+# FastAPI - 现代高性能Web框架，支持异步，自动API文档
+fastapi==0.109.0
+# Uvicorn - ASGI服务器，支持高并发
+uvicorn[standard]==0.27.0
+# Python-multipart - 文件上传支持
+python-multipart==0.0.6
+
+# Database
+# SQLAlchemy - 最成熟的Python ORM，支持异步操作
+sqlalchemy==2.0.25
+# Asyncpg - PostgreSQL异步驱动，性能优秀
+asyncpg==0.29.0
+# Alembic - 数据库迁移工具
+alembic==1.13.1
+# Psycopg2-binary - PostgreSQL驱动（用于Alembic）
+psycopg2-binary==2.9.9
+
+# Data Validation
+# Pydantic - 数据验证和序列化，类型安全
+pydantic==2.6.0
+pydantic-settings==2.1.0
+
+# PCAP Parsing
+# PyShark - 基于tshark的PCAP解析库，支持IP分片重组
+pyshark==0.6
+
+# File Monitoring
+# Watchdog - 文件系统监控，跨平台支持
+watchdog==4.0.0
+
+# Data Export
+# OpenPyXL - Excel文件生成
+openpyxl==3.1.2
+# Pandas - 数据处理和导出（可选）
+pandas==2.1.4
+
+# Utilities
+# Python-dotenv - 环境变量管理
+python-dotenv==1.0.0
+
+# Testing
+# Pytest - 测试框架
+pytest==7.4.4
+# Pytest-asyncio - 异步测试支持
+pytest-asyncio==0.23.3
+# Pytest-cov - 测试覆盖率
+pytest-cov==4.1.0
+# HTTPX - 异步HTTP客户端，用于API测试
+httpx==0.26.0
+# Faker - 测试数据生成
+faker==22.6.0
+
+# Development
+# Black - 代码格式化
+black==24.1.1
+# Flake8 - 代码风格检查
+flake8==7.0.0
+# Mypy - 类型检查
+mypy==1.8.0
+
