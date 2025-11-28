@@ -14,10 +14,7 @@ def setup_logger(
         log_file: Optional[str] = None
 ) -> logging.Logger:
     """
-    设置日志记录器
-    name: 日志记录器名称
-    level: 日志级别
-    log_file: 日志文件路径
+    设置日志记录
     """
     logger = logging.getLogger(name)
     logger.setLevel(getattr(logging, level.upper()))

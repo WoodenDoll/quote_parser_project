@@ -31,7 +31,7 @@ class PacketData:
         self.source_file = source_file
 
     def to_metadata(self) -> Dict:
-        """转换为元数据字典"""
+        """转换格式为字典"""
         return {
             'timestamp': self.timestamp,
             'source_ip': self.source_ip,
@@ -44,7 +44,7 @@ class PacketData:
 
 class PcapParser:
     """
-    PCAP文件解析
+    文件解析，核心功能
     """
     def __init__(self, file_path: str):
         self.file_path = Path(file_path)
@@ -59,8 +59,7 @@ class PcapParser:
 
     def parse(self, display_filter: str = "udp") -> Generator[PacketData, None, None]:
         """
-        解析PCAP文件（仅解析udp包），返回数据包（生成器）
-        支持IP分片重组
+        解析PCAP文件（IP分片重组）
         """
         logger.info(f"开始解析PCAP文件: {self.file_path.name}")
 
@@ -77,20 +76,20 @@ class PcapParser:
                 use_json=True,
                 include_raw=True,
                 override_prefs={
-                    'ip.defragment': 'TRUE',        # 启用IP分片重组
-                    'ip.check_checksum': 'FALSE'    # 跳过校验和检查（提高性能）
+                    'ip.defragment': 'TRUE',
+                    'ip.check_checksum': 'FALSE'
                 }
             )
 
             for package in pcap_Data:
                 package_count += 1
 
-                # 检测是否是重组后的分片包
+                # 检查是不是分片的包
                 is_reassembled = self._check_if_reassembled(package)
                 if is_reassembled:
                     fragment_count += 1
 
-                # 提取UDP包中的原始payload字节
+                # 获取UDP包中的原始payload字节
                 payload = self._extract_udp_payload(package)
 
                 if payload:
@@ -129,14 +128,13 @@ class PcapParser:
 
     def _check_if_reassembled(self, packet) -> bool:
         """
-        检测数据包是否是重组后的分片包
+        检测数据包是不是分片包
         """
         try:
             if not hasattr(packet, 'ip'):
                 return False
             
-            # 检查IP层是否有分片相关信息
-            # Wireshark在重组后会保留分片信息
+            # 检查IP层有没有分片的信息
             if hasattr(packet, 'ip.reassembled.data'):
                 return True
             
@@ -174,7 +172,7 @@ class PcapParser:
             
             if len(payload_bytes) > 0:
                 # 如果payload特别大（可能是重组后的），记录日志
-                if len(payload_bytes) > 1500:  # 超过标准MTU
+                if len(payload_bytes) > 1500: 
                     logger.info(
                         f"检测到大UDP包（可能是重组后的分片）: "
                         f"size={len(payload_bytes)} bytes, "
@@ -197,7 +195,6 @@ class PcapParser:
         从PCAP包中提取时间戳（微秒精度）
         """
         try:
-            #从wireshark捕获的时间戳
             timestamp_float = float(package.sniff_timestamp)
             return datetime.fromtimestamp(timestamp_float)
         except Exception as e:
@@ -214,11 +211,11 @@ class PcapParser:
             if not path.exists() or not path.is_file():
                 return False
 
-            # 检查文件扩展名是否正确
+            # 检查文件扩展名
             if path.suffix.lower() not in ['.pcap']:
                 return False
 
-            # 尝试读取文件头，来判断是大端还是小端
+            # 判断是大端还是小端
             with open(path, 'rb') as f:
                 file_header = f.read(4)
                 valid_headers = [

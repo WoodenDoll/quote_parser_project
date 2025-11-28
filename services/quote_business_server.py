@@ -7,10 +7,8 @@ from sqlalchemy import select, func, desc, asc, distinct
 from sqlalchemy.sql import and_
 from typing import List, Optional, Tuple
 from datetime import datetime
-
 from database.futures_quote_model import FuturesQuote
 from schemas.quote import (
-    FuturesQuoteCreate,
     FuturesQuoteResponse,
     QuoteQueryParams,
     QuoteListResponse,
@@ -28,8 +26,7 @@ class QuoteService:
         quote_data: FuturesQuoteData
     ) -> FuturesQuote:
         """
-        保存单条行情数据
-        FuturesQuote: 保存的数据库记录
+        保存行情数据
         """
         quote = FuturesQuote(
             capture_timestamp=quote_data.capture_timestamp,
@@ -37,22 +34,18 @@ class QuoteService:
             source_port=quote_data.source_port,
             dest_ip=quote_data.dest_ip,
             dest_port=quote_data.dest_port,
-
             sequence=quote_data.sequence,
             exchange_id=quote_data.exchange_id,
             channel_id=quote_data.channel_id,
             symbol=quote_data.symbol,
-
             update_time_h=quote_data.update_time_h,
             update_time_m=quote_data.update_time_m,
             update_time_s=quote_data.update_time_s,
             snap_millisec=quote_data.snap_millisec,
-
             last_px=quote_data.last_px,
             volume=quote_data.volume,
             turnover=quote_data.turnover,
             open_interest=quote_data.open_interest,
-
             bid1_px=quote_data.bid1_px,
             bid1_share=quote_data.bid1_share,
             bid2_px=quote_data.bid2_px,
@@ -63,7 +56,6 @@ class QuoteService:
             bid4_share=quote_data.bid4_share,
             bid5_px=quote_data.bid5_px,
             bid5_share=quote_data.bid5_share,
-
             ask1_px=quote_data.ask1_px,
             ask1_share=quote_data.ask1_share,
             ask2_px=quote_data.ask2_px,
@@ -74,7 +66,6 @@ class QuoteService:
             ask4_share=quote_data.ask4_share,
             ask5_px=quote_data.ask5_px,
             ask5_share=quote_data.ask5_share,
-
             reserve=quote_data.reserve,
             source_file=quote_data.source_file,
             endianness=quote_data.endianness
@@ -91,7 +82,7 @@ class QuoteService:
         quotes_data: List[FuturesQuoteData]
     ) -> int:
         """
-        批量保存行情数据（性能优化）
+        批量保存行情数据
         int: 成功保存的记录数
         """
         if not quotes_data:
@@ -155,7 +146,6 @@ class QuoteService:
         查询行情数据（分页、筛选、排序）
         QuoteListResponse: 分页查询结果
         """
-        # 构建查询
         query = select(FuturesQuote)
 
         # 筛选条件
@@ -163,22 +153,16 @@ class QuoteService:
 
         if params.symbol:
             conditions.append(FuturesQuote.symbol == params.symbol)
-
         if params.exchange_id:
             conditions.append(FuturesQuote.exchange_id == params.exchange_id)
-
         if params.source_ip:
             conditions.append(FuturesQuote.source_ip == params.source_ip)
-
         if params.dest_ip:
             conditions.append(FuturesQuote.dest_ip == params.dest_ip)
-
         if params.start_time:
             conditions.append(FuturesQuote.capture_timestamp >= params.start_time)
-
         if params.end_time:
             conditions.append(FuturesQuote.capture_timestamp <= params.end_time)
-
         if conditions:
             query = query.where(and_(*conditions))
 
@@ -186,22 +170,18 @@ class QuoteService:
         count_query = select(func.count()).select_from(query.subquery())
         total_result = await db.execute(count_query)
         total = total_result.scalar() or 0
-
         # 排序
         order_column = getattr(FuturesQuote, params.sort_by, FuturesQuote.capture_timestamp)
         if params.sort_order.lower() == 'desc':
             query = query.order_by(desc(order_column))
         else:
             query = query.order_by(asc(order_column))
-
         # 分页
         offset = (params.page - 1) * params.page_size
         query = query.offset(offset).limit(params.page_size)
-
         # 执行查询
         result = await db.execute(query)
         quotes = result.scalars().all()
-
         return QuoteListResponse(
             total=total,
             page=params.page,
@@ -228,7 +208,6 @@ class QuoteService:
         le_query = select(func.count(FuturesQuote.id)).where(FuturesQuote.endianness == '<')
         le_result = await db.execute(le_query)
         little_endian_count = le_result.scalar() or 0
-
         be_query = select(func.count(FuturesQuote.id)).where(FuturesQuote.endianness == '>')
         be_result = await db.execute(be_query)
         big_endian_count = be_result.scalar() or 0

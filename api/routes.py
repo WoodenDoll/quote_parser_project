@@ -1,5 +1,5 @@
 '''
-    行情接口查询
+行情接口查询
 '''
 
 from fastapi import APIRouter, Depends, Query, UploadFile, File, HTTPException
@@ -52,18 +52,10 @@ async def get_stats(db: AsyncSession = Depends(get_db)):
     """获取统计信息"""
     return await QuoteService.get_stats(db)
 
-
 @router.get("/symbols", response_model=list[str])
 async def get_symbols(db: AsyncSession = Depends(get_db)):
     """获取所有合约列表"""
     return await QuoteService.get_symbols(db)
-
-
-@router.get("/health")
-async def health_check():
-    """健康检查"""
-    return {"status": "healthy", "service": "futures_quote_parser"}
-
 
 @router.post("/upload")
 async def upload_pcap(file: UploadFile = File(...)):
@@ -71,21 +63,16 @@ async def upload_pcap(file: UploadFile = File(...)):
     上传PCAP文件到监控目录
     """
     try:
-        # 检查文件扩展名
         if not file.filename.lower().endswith('.pcap'):
             raise HTTPException(
                 status_code=400,
                 detail="只支持 .pcap 格式的文件"
             )
         
-        # 获取监控目录路径
         monitor_dir = Path(settings.MONITOR_DIR)
         monitor_dir.mkdir(parents=True, exist_ok=True)
-        
-        # 保存文件
         file_path = monitor_dir / file.filename
         
-        # 检查文件是否已存在
         if file_path.exists():
             raise HTTPException(
                 status_code=400,
@@ -94,8 +81,7 @@ async def upload_pcap(file: UploadFile = File(...)):
         
         # 写入文件
         with open(file_path, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
-        
+            shutil.copyfileobj(file.file, buffer)  
         logger.info(f"PCAP文件上传成功: {file.filename}, 大小: {file_path.stat().st_size} bytes")
         
         return {
@@ -104,8 +90,7 @@ async def upload_pcap(file: UploadFile = File(...)):
             "filename": file.filename,
             "size": file_path.stat().st_size,
             "path": str(file_path)
-        }
-        
+        }       
     except HTTPException:
         raise
     except Exception as e:

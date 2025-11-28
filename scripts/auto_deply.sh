@@ -21,40 +21,26 @@ fi
 
 echo "✅ Docker环境检查通过"
 
-# 进入项目根目录
 cd "$(dirname "$0")/.."
 
-# 创建必要的目录
 echo "📁 创建必要的目录..."
 mkdir -p monitor_dir runtime_logs
 
-# 停止旧容器
 echo "🛑 停止旧容器..."
 docker-compose -f docker/docker-compose.yml down || true
 
-# 构建镜像
 echo "🔨 构建Docker镜像..."
 docker-compose -f docker/docker-compose.yml build
 
-# 启动服务
 echo "🚀 启动服务..."
 docker-compose -f docker/docker-compose.yml up -d
 
-# 等待服务启动
 echo "⏳ 等待服务启动..."
 sleep 10
 
-# 检查服务状态
 echo "🔍 检查服务状态..."
 docker-compose -f docker/docker-compose.yml ps
 
-# 健康检查
-echo "🏥 执行健康检查..."
-if curl -f http://localhost:8000/api/health > /dev/null 2>&1; then
-    echo "✅ 后端服务正常"
-else
-    echo "⚠️  后端服务可能未就绪，请稍后检查"
-fi
 
 echo ""
 echo "======================================"
@@ -62,7 +48,6 @@ echo "✅ 部署完成！"
 echo "======================================"
 echo ""
 echo "服务地址:"
-echo "  - API文档: http://localhost:8000/docs"
 echo "  - API地址: http://localhost:8000/api"
 echo "  - 数据库: localhost:5432"
 echo ""

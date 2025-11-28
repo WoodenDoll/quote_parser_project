@@ -2,7 +2,6 @@
 web应用主入口
 """
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -18,7 +17,6 @@ logger = setup_logger("uvicorn", settings.LOG_LEVEL, settings.LOG_FILE)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # 启动
     logger.info(f"启动 {settings.APP_NAME} v{settings.APP_VERSION}")
     await init_db()
     logger.info("数据库初始化完成")
@@ -27,13 +25,11 @@ async def lifespan(app: FastAPI):
     start_file_monitor()
 
     yield
-    # 关闭监控服务
     stop_file_monitor()
     await close_db()
     logger.info("应用已关闭！！！")
 
 
-# 创建FastAPI应用
 app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
@@ -41,16 +37,6 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-# CORS中间件
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.cors_origins_list,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-# 设置路由
 app.include_router(router)
 
 # 挂载静态文件（Web界面）

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
 调试包解析的时候使用，测试阶段
-手动加载PCAP文件并解析入库的脚本
 python load_pcap.py /path/to/file.pcap
 """
 import asyncio
@@ -53,7 +52,6 @@ async def load_pcap_file(file_path: str):
             # 检查包数据长度 (168字节是期货行情包的固定长度)
             if len(packet.payload) == 168:
                 try:
-                    # 解析行情数据（自动检测字节序）
                     quote_data = FuturesQuoteParser.parse(
                         packet.payload,
                         packet.to_metadata()
@@ -109,8 +107,6 @@ async def main():
         sys.exit(1)
     
     pcap_file = sys.argv[1]
-    
-    # 初始化数据库
     logger.info("初始化数据库连接...")
     await init_db()
     

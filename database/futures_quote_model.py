@@ -2,8 +2,7 @@
 定义futures_quotes表结构
 """
 
-from sqlalchemy import Column, BigInteger, String, Integer, SmallInteger, Float, TIMESTAMP, LargeBinary, Text, Index, \
-    CHAR
+from sqlalchemy import Column, BigInteger, String, Integer, SmallInteger, Float, TIMESTAMP, LargeBinary, Text, CHAR
 from sqlalchemy.sql import func
 from datetime import datetime
 
@@ -15,11 +14,10 @@ class FuturesQuote(Base):
     期货Level2行情数据表模型
     """
     __tablename__ = "futures_quotes"
-
     # 主键
     id = Column(BigInteger, primary_key=True, index=True, comment="主键ID")
 
-    # PCAP包元数据
+    # 包元数据
     capture_timestamp = Column(
         TIMESTAMP,
         nullable=False,
@@ -31,7 +29,7 @@ class FuturesQuote(Base):
     dest_ip = Column(String(45), comment="目标IP地址")
     dest_port = Column(Integer, comment="目标端口")
 
-    # 行情数据字段（对应168字节结构）
+    # 行情数据字段
     sequence = Column(Integer, nullable=False, comment="序号")
     exchange_id = Column(
         CHAR(1),
@@ -42,7 +40,7 @@ class FuturesQuote(Base):
     channel_id = Column(SmallInteger, nullable=False, comment="通道号")
     symbol = Column(String(8), nullable=False, index=True, comment="合约名称")
 
-    # 更新时间字段（原始值，不做转换）
+    # 更新时间字段
     update_time_h = Column(SmallInteger, nullable=False, comment="更新时间-时")
     update_time_m = Column(SmallInteger, nullable=False, comment="更新时间-分")
     update_time_s = Column(SmallInteger, nullable=False, comment="更新时间-秒")
@@ -93,12 +91,7 @@ class FuturesQuote(Base):
         comment="记录创建时间"
     )
 
-    # 复合索引
-    __table_args__ = (
-        Index('idx_symbol_capture_time', 'symbol', 'capture_timestamp'),
-        Index('idx_exchange_symbol', 'exchange_id', 'symbol'),
-        {'comment': '期货Level2行情数据表'}
-    )
+    __table_args__ = {'comment': '期货Level2行情数据表'}
 
     def __repr__(self):
         return (f"<FuturesQuote(id={self.id}, symbol={self.symbol}, "

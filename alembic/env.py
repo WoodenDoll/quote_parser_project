@@ -1,6 +1,5 @@
 """
-Alembic环境配置
-使用同步数据库迁移
+数据库迁移
 """
 from logging.config import fileConfig
 
